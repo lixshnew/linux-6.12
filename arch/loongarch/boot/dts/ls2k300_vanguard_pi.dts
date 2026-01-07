@@ -28,13 +28,7 @@
 };
 
 &spi1 {
-	status = "okay";
-
-	spidev0@0 {
-		compatible = "rohm,dh2228fv";
-		reg = <0>;
-		spi-max-frequency = <25000000>;
-	};
+	status = "disabled";
 };
 
 &spi2 {
@@ -45,15 +39,30 @@
 	cs-gpios = <&gpio 67 0>,
 			<&gpio 85 0>;
 
-	spidev1@0 {
-		compatible = "rohm,dh2228fv";
+	mcp3004@0 {
+		compatible = "mcp3004";
 		reg = <0>;
-		spi-max-frequency = <25000000>;
+		spi-max-frequency = <1500000>;
 	};
-	spidev2@1 {
+
+	spidev1@1 {
 		compatible = "rohm,dh2228fv";
 		reg = <1>;
 		spi-max-frequency = <25000000>;
+	};
+};
+
+&i2c1 {
+	i2c-speed = <400000>;
+
+	bh1750@23 {
+		compatible = "rohm,bh1750";
+		reg = <0x23>;
+	};
+
+	bl24c32a@50 {
+		compatible = "atmel,24c32";
+		reg = <0x50>;
 	};
 };
 
@@ -71,12 +80,4 @@
 
 &can3 {
 	status = "disabled";
-};
-
-&pwm0 {
-	status = "okay";
-};
-
-&pwm1 {
-	status = "okay";
 };
