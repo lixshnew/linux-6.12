@@ -20,5 +20,6 @@ obj-$(CONFIG_HTS221_SPI) += hts221_spi.o
 obj-$(CONFIG_HTU21) += htu21.o
 obj-$(CONFIG_SI7005) += si7005.o
 obj-$(CONFIG_SI7020) += si7020.o
+obj-$(CONFIG_AHT20) += aht20.o
 
 ccflags-y += -I$(srctree)/drivers/iio/common/hid-sensors

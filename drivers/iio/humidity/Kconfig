@@ -143,4 +143,14 @@ config SI7020
 	  To compile this driver as a module, choose M here: the module
 	  will be called si7020.
 
+config AHT20
+	tristate "ASAIR AHT20 temperature and humidity sensor"
+	depends on I2C
+	help
+	  If you say yes here you get support for the ASAIR AHT20
+	  temperature and humidity sensor.
+
+	  This driver can also be built as a module. If so, the module
+	  will be called aht20.
+
 endmenu
