@@ -20,10 +20,22 @@ u64 efi_system_table;
 struct loongson_system_configuration loongson_sysconf;
 EXPORT_SYMBOL(loongson_sysconf);
 
+#include <asm/mach/boot_param.h>
+
 void __init init_environ(void)
 {
 	int efi_boot = fw_arg0;
 	char *cmdline = early_memremap_ro(fw_arg1, COMMAND_LINE_SIZE);
+	struct boot_params *efi_bp = NULL;
+	int is_bpi = 0;
+
+	if (fw_arg2) {
+		efi_bp = early_memremap_ro(fw_arg2, sizeof(*efi_bp));
+		if (efi_bp && !strncmp((char *)&efi_bp->signature, "BPI", 3)) {
+			is_bpi = 1;
+			efi_boot = 1;
+		}
+	}
 
 	if (efi_boot)
 		set_bit(EFI_BOOT, &efi.flags);
@@ -31,12 +43,20 @@ void __init init_environ(void)
 		clear_bit(EFI_BOOT, &efi.flags);
 
 	strscpy(boot_command_line, cmdline, COMMAND_LINE_SIZE);
-	strscpy(init_command_line, cmdline, COMMAND_LINE_SIZE);
+	if (is_bpi) {
+		char bp_cmd[64];
+		snprintf(bp_cmd, sizeof(bp_cmd), " bp_start=0x%lx", fw_arg2);
+		strlcat(boot_command_line, bp_cmd, COMMAND_LINE_SIZE);
+		efi_system_table = (u64)efi_bp->systemtable;
+	} else {
+		efi_system_table = fw_arg2;
+	}
+
+	strscpy(init_command_line, boot_command_line, COMMAND_LINE_SIZE);
 	early_memunmap(cmdline, COMMAND_LINE_SIZE);
-
-	efi_system_table = fw_arg2;
+	if (efi_bp)
+		early_memunmap(efi_bp, sizeof(*efi_bp));
 }
-
 static int __init init_cpu_fullname(void)
 {
 	int cpu, ret;

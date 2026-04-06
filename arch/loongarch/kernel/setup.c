@@ -354,6 +354,10 @@ static void* __init get_fdt_by_board_name(void)
 	char temp[128] = {0}; // 名字长度限定不超128
 
 	board_name = strstr(boot_command_line, board_name_desc);
+#ifdef CONFIG_CMDLINE
+	if (!board_name)
+		board_name = strstr(CONFIG_CMDLINE, board_name_desc);
+#endif
 	if (board_name) {
 		board_name += strlen(board_name_desc); // 跳过 = 和前面的字段
 		size_t len = strcspn(board_name, " ");
